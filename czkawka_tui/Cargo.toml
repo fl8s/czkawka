@@ -1,0 +1,15 @@
+[package]
+name = "czkawka_tui"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+crossbeam-channel = "0.5.16"
+crossterm = "0.29.0"
+czkawka_core = { version = "12.0.1", path = "../czkawka_core" }
+humansize = "2.1.3"
+log = "0.4.33"
+ratatui = "0.30.2"
+
+[lints]
+workspace = true

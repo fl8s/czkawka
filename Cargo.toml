@@ -4,7 +4,7 @@ members = [
     "czkawka_cli",
     "czkawka_gui",
     "cedinia",
-    "krokiet",
+    "krokiet", "czkawka_tui",
 ]
 exclude = [
     "misc/test_read_perf",
