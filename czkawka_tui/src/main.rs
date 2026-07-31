@@ -17,6 +17,7 @@ use ratatui::{
 use crate::app::{App, InputMode};
 use crate::ui::ui;
 use crate::scanner::Scanner;
+use czkawka_core::common::config_cache_path::set_config_cache_path;
 use std::env;
 
 fn main() -> Result<()> {
@@ -26,6 +27,7 @@ fn main() -> Result<()> {
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
 
+    let _ = set_config_cache_path("Czkawka", "Czkawka");
     let mut app = App::default();
 
     // Read dir from args or default to current directory
