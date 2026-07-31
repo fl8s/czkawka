@@ -95,3 +95,27 @@ pub fn ui(f: &mut Frame, app: &mut App) {
         .style(Style::default().bg(Color::Cyan).fg(Color::Black));
     f.render_widget(shortcuts, chunks[4]);
 }
+#[cfg(test)]
+mod ui_tests {
+    use super::*;
+    use ratatui::backend::TestBackend;
+    use ratatui::Terminal;
+
+    #[test]
+    fn test_ui_render() {
+        let backend = TestBackend::new(80, 24);
+        let mut terminal = Terminal::new(backend).unwrap();
+        let mut app = App::default();
+        app.scan_dir = "test_dir".to_string();
+        app.active_tool_mut().all_items = vec!["item1".to_string(), "item2".to_string()];
+
+        terminal.draw(|f| {
+            ui(f, &mut app);
+        }).unwrap();
+
+        // Assert we rendered something without panicking
+        let buffer = terminal.backend().buffer();
+        assert_eq!(buffer.area.width, 80);
+        assert_eq!(buffer.area.height, 24);
+    }
+}

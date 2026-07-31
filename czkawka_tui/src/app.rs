@@ -1,4 +1,4 @@
-use ratatui::widgets::ListState;
+
 use std::fs;
 
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -49,7 +49,7 @@ pub struct ToolState {
     pub tool_type: ToolType,
     pub filter: String,
     pub all_items: Vec<String>,
-    pub list_state: ListState,
+    pub list_state: ratatui::widgets::ListState,
     pub selected_items: std::collections::HashSet<usize>,
 }
 
@@ -59,7 +59,7 @@ impl ToolState {
             tool_type,
             filter: String::new(),
             all_items: Vec::new(),
-            list_state: ListState::default(),
+            list_state: ratatui::widgets::ListState::default(),
             selected_items: std::collections::HashSet::new(),
         }
     }
@@ -330,5 +330,106 @@ impl App {
         } else {
              self.status_message = "Nothing to export".to_string();
         }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_app_default() {
+        let app = App::default();
+        assert_eq!(app.active_tool_idx, 0);
+        assert_eq!(app.tools.len(), 13);
+    }
+}
+#[cfg(test)]
+mod tests2 {
+    use crate::app::App;
+
+    #[test]
+    fn test_navigation() {
+        let mut app = App::default();
+        assert_eq!(app.active_tool_idx, 0);
+        app.next_tool();
+        assert_eq!(app.active_tool_idx, 1);
+        app.previous_tool();
+        assert_eq!(app.active_tool_idx, 0);
+        app.previous_tool();
+        assert_eq!(app.active_tool_idx, 12);
+        app.next_tool();
+        assert_eq!(app.active_tool_idx, 0);
+    }
+}
+#[cfg(test)]
+mod tests3 {
+    use crate::app::App;
+
+
+    #[test]
+    fn test_list_navigation() {
+        let mut app = App::default();
+        app.active_tool_mut().all_items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
+
+        // Next tests
+        assert_eq!(app.active_tool().list_state.selected(), None);
+        app.next();
+        assert_eq!(app.active_tool().list_state.selected(), Some(0));
+        app.next();
+        assert_eq!(app.active_tool().list_state.selected(), Some(1));
+        app.next();
+        assert_eq!(app.active_tool().list_state.selected(), Some(2));
+        app.next();
+        assert_eq!(app.active_tool().list_state.selected(), Some(0)); // wrap around
+
+        // Previous tests
+        app.previous();
+        assert_eq!(app.active_tool().list_state.selected(), Some(2));
+        app.previous();
+        assert_eq!(app.active_tool().list_state.selected(), Some(1));
+    }
+
+    #[test]
+    fn test_selection() {
+        let mut app = App::default();
+        app.active_tool_mut().all_items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
+
+        app.next(); // select 0
+        app.toggle_selection();
+        assert!(app.active_tool().selected_items.contains(&0));
+        assert_eq!(app.active_tool().selected_items.len(), 1);
+
+        app.toggle_selection();
+        assert!(app.active_tool().selected_items.is_empty());
+
+        app.select_all();
+        assert_eq!(app.active_tool().selected_items.len(), 3);
+
+        app.deselect_all();
+        assert!(app.active_tool().selected_items.is_empty());
+
+        app.next(); // select 1
+        app.toggle_selection(); // 0 is selected but idx is 1, wait toggle_selection toggles the selected item
+        // list_state selected is 1, toggle_selection adds 1
+        assert!(app.active_tool().selected_items.contains(&1));
+
+        app.invert_selection();
+        assert!(app.active_tool().selected_items.contains(&0));
+        assert!(!app.active_tool().selected_items.contains(&1));
+        assert!(app.active_tool().selected_items.contains(&2));
+    }
+
+    #[test]
+    fn test_filter() {
+        let mut app = App::default();
+        app.active_tool_mut().all_items = vec!["apple".to_string(), "banana".to_string(), "cherry".to_string()];
+
+        app.active_tool_mut().filter = "a".to_string();
+        app.on_filter_change();
+
+        let filtered = app.active_tool().filtered_items();
+        assert_eq!(filtered.len(), 2); // apple, banana
+        assert_eq!(filtered[0].0, 0); // actual idx 0
+        assert_eq!(filtered[1].0, 1); // actual idx 1
     }
 }

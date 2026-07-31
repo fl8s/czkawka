@@ -21,6 +21,7 @@
 - **Easy to run, easy to compile** - minimal runtime and build dependencies, portable version available
 - **CLI frontend** - for easy automation
 - **GUI frontend** - uses Slint or GTK 4 frameworks
+- **TUI frontend** - uses Ratatui framework
 - **Core library** - allows to reuse functionality in other apps
 - **Android app** - touch-friendly frontend for Android devices
 - **No spying** - Czkawka does not have access to the Internet, nor does it collect any user information or statistics
@@ -60,6 +61,7 @@ Each tool uses different technologies, so you can find instructions for each of 
 - [Krokiet GUI (Slint frontend)](krokiet/README.md)</br>
 - [Czkawka GUI (GTK frontend)](czkawka_gui/README.md)</br>
 - [Czkawka CLI](czkawka_cli/README.md)</br>
+- [Czkawka TUI](czkawka_tui/README.md)</br>
 - [Czkawka Core](czkawka_core/README.md)</br>
 - [Cedinia](cedinia/README.md)</br>
 

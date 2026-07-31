@@ -209,3 +209,20 @@ impl Scanner {
         });
     }
 }
+#[cfg(test)]
+mod scanner_tests {
+    use super::*;
+
+    #[test]
+    fn test_scanner_creation() {
+        let scanner = Scanner::new();
+        assert!(!scanner.stop_flag.load(Ordering::Relaxed));
+    }
+
+    #[test]
+    fn test_scanner_cancel() {
+        let scanner = Scanner::new();
+        scanner.cancel();
+        assert!(scanner.stop_flag.load(Ordering::Relaxed));
+    }
+}

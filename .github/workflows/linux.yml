@@ -42,6 +42,7 @@ jobs:
           
           cargo build --release
           mv target/release/czkawka_cli linux_czkawka_cli_${{ env.ARCHNAME }}
+          mv target/release/czkawka_tui linux_czkawka_tui_${{ env.ARCHNAME }}
           mv target/release/czkawka_gui linux_czkawka_gui_${{ env.ARCHNAME }}
           mv target/release/krokiet linux_krokiet_${{ env.ARCHNAME }}
           cargo build --release --bin krokiet --no-default-features --features "winit_skia_opengl,winit_software"
@@ -65,6 +66,7 @@ jobs:
           
           cargo build --profile fastci
           mv target/fastci/czkawka_cli linux_czkawka_cli_${{ env.ARCHNAME }}
+          mv target/fastci/czkawka_tui linux_czkawka_tui_${{ env.ARCHNAME }}
           mv target/fastci/czkawka_gui linux_czkawka_gui_${{ env.ARCHNAME }}
           mv target/fastci/krokiet linux_krokiet_${{ env.ARCHNAME }}
           cargo build --bin krokiet --no-default-features --features "winit_skia_opengl,winit_software" --profile fastci
@@ -86,6 +88,7 @@ jobs:
           # So looks that -mx=3 is the best option
           time 7z a -t7z -mx=3 czkawka_all.7z \
             linux_czkawka_cli_${{ env.ARCHNAME }} \
+            linux_czkawka_tui_${{ env.ARCHNAME }} \
             linux_czkawka_gui_${{ env.ARCHNAME }} \
             linux_krokiet_${{ env.ARCHNAME }} \
             linux_krokiet_skia_opengl_${{ env.ARCHNAME }} \
@@ -107,6 +110,7 @@ jobs:
           tag_name: "Nightly"
           files: |
             linux_czkawka_cli_${{ env.ARCHNAME }}
+            linux_czkawka_tui_${{ env.ARCHNAME }}
             linux_czkawka_gui_${{ env.ARCHNAME }}
             linux_krokiet_${{ env.ARCHNAME }}
             linux_krokiet_skia_opengl_${{ env.ARCHNAME }}
@@ -146,6 +150,7 @@ jobs:
 
           cargo build --release --features "heif,libraw,libavif"
           mv target/release/czkawka_cli linux_czkawka_cli_heif_raw_avif_${{ env.ARCHNAME }}
+          mv target/release/czkawka_tui linux_czkawka_tui_heif_raw_avif_${{ env.ARCHNAME }}
           mv target/release/czkawka_gui linux_czkawka_gui_heif_raw_avif_${{ env.ARCHNAME }}
           mv target/release/krokiet linux_krokiet_heif_raw_avif_${{ env.ARCHNAME }}
           cargo build --release --bin krokiet --no-default-features --features "winit_skia_opengl,winit_software,heif,libraw,libavif"
@@ -169,6 +174,7 @@ jobs:
 
           cargo build --features "heif,libraw,libavif" --profile fastci
           mv target/fastci/czkawka_cli linux_czkawka_cli_heif_raw_avif_${{ env.ARCHNAME }}
+          mv target/fastci/czkawka_tui linux_czkawka_tui_heif_raw_avif_${{ env.ARCHNAME }}
           mv target/fastci/czkawka_gui linux_czkawka_gui_heif_raw_avif_${{ env.ARCHNAME }}
           mv target/fastci/krokiet linux_krokiet_heif_raw_avif_${{ env.ARCHNAME }}
           cargo build --bin krokiet --no-default-features --features "winit_skia_opengl,winit_software,heif,libraw,libavif" --profile fastci
@@ -190,6 +196,7 @@ jobs:
           # So looks that -mx=3 is the best option
           time 7z a -t7z -mx=3 czkawka_all.7z \
             linux_czkawka_cli_heif_raw_avif_${{ env.ARCHNAME }} \
+            linux_czkawka_tui_heif_raw_avif_${{ env.ARCHNAME }} \
             linux_czkawka_gui_heif_raw_avif_${{ env.ARCHNAME }} \
             linux_krokiet_heif_raw_avif_${{ env.ARCHNAME }} \
             linux_krokiet_heif_raw_avif_skia_opengl_${{ env.ARCHNAME }} \
@@ -211,6 +218,7 @@ jobs:
           tag_name: "Nightly"
           files: |
             linux_czkawka_cli_heif_raw_avif_${{ env.ARCHNAME }}
+            linux_czkawka_tui_heif_raw_avif_${{ env.ARCHNAME }}
             linux_czkawka_gui_heif_raw_avif_${{ env.ARCHNAME }}
             linux_krokiet_heif_raw_avif_${{ env.ARCHNAME }}
             linux_krokiet_heif_raw_avif_skia_opengl_${{ env.ARCHNAME }}
@@ -243,8 +251,10 @@ jobs:
           sed -i 's/#lto = /lto = /g' Cargo.toml
           sed -i 's/#codegen-units /codegen-units /g' Cargo.toml
           cargo build --release --bin czkawka_cli --target x86_64-unknown-linux-musl
+          cargo build --release --bin czkawka_tui --target x86_64-unknown-linux-musl
           
           mv target/x86_64-unknown-linux-musl/release/czkawka_cli linux_czkawka_cli_musl
+          mv target/x86_64-unknown-linux-musl/release/czkawka_tui linux_czkawka_tui_musl
 
       - name: Build Debug
         if: ${{ github.ref != 'refs/heads/master' }}
@@ -252,8 +262,10 @@ jobs:
           sed -i 's/^\(\[profile\.dev\.package.*\)/#\1/' Cargo.toml
           sed -i 's|^opt-level = 3 # OPT PACKAGES|#opt-level = 3 # OPT PACKAGES|' Cargo.toml
           cargo build --bin czkawka_cli --target x86_64-unknown-linux-musl
+          cargo build --bin czkawka_tui --target x86_64-unknown-linux-musl
           
           mv target/x86_64-unknown-linux-musl/debug/czkawka_cli linux_czkawka_cli_musl
+          mv target/x86_64-unknown-linux-musl/debug/czkawka_tui linux_czkawka_tui_musl
 
       - name: Store Linux CLI
         uses: actions/upload-artifact@v6
@@ -261,6 +273,7 @@ jobs:
           name: czkawka_cli-${{ runner.os }}-musl
           path: |
             linux_czkawka_cli_musl
+            linux_czkawka_tui_musl
 
       - name: Release
         uses: softprops/action-gh-release@v3
@@ -269,6 +282,7 @@ jobs:
           tag_name: "Nightly"
           files: |
             linux_czkawka_cli_musl
+            linux_czkawka_tui_musl
           token: ${{ secrets.PAT_REPOSITORY }}
 
   ### Below, builds that do not produce artifacts
@@ -294,8 +308,9 @@ jobs:
         run: |
           sed -i 's/^\(\[profile\.dev\.package.*\)/#\1/' Cargo.toml
           sed -i 's|^opt-level = 3 # OPT PACKAGES|#opt-level = 3 # OPT PACKAGES|' Cargo.toml
-          cargo build --target i686-unknown-linux-gnu --bin czkawka_cli --bin krokiet
+          cargo build --target i686-unknown-linux-gnu --bin czkawka_cli --bin krokiet --bin czkawka_tui
           mv target/i686-unknown-linux-gnu/debug/czkawka_cli linux_czkawka_cli_32bit
+          mv target/i686-unknown-linux-gnu/debug/czkawka_tui linux_czkawka_tui_32bit
           mv target/i686-unknown-linux-gnu/debug/krokiet linux_krokiet_32bit
 
       - name: Store
@@ -304,6 +319,7 @@ jobs:
           name: all-32bit-${{ runner.os }}-${{ runner.arch }}-debug
           path: |
             linux_czkawka_cli_32bit
+            linux_czkawka_tui_32bit
             linux_krokiet_32bit
 
   linux-stability:
@@ -388,6 +404,7 @@ jobs:
           cd ..
 
           ci_tester/target/release/ci_tester target/debug/czkawka_cli
+          cargo test -p czkawka_tui
 
   android:
     if: ${{ github.ref == 'refs/heads/master' }}
