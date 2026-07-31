@@ -68,6 +68,7 @@ impl Scanner {
                     let mut string_results = Vec::new();
                     for (_hash, groups) in df.get_files_sorted_by_hash() {
                         for group in groups {
+                            string_results.push(format!("--- Group ({} files) ---", group.len()));
                             for entry in group {
                                 string_results.push(entry.path.to_string_lossy().to_string());
                             }
