@@ -1,5 +1,6 @@
 use ratatui::widgets::ListState;
 use std::fs;
+use crate::tool_type::ToolType;
 
 #[derive(PartialEq)]
 pub enum InputMode {
@@ -13,21 +14,58 @@ pub struct App {
     pub all_items: Vec<String>,
     pub list_state: ListState,
     pub status_message: String,
+    pub tool_list_state: ListState,
+    pub current_tool: ToolType,
+    pub in_tool_selection: bool,
 }
 
 impl Default for App {
     fn default() -> Self {
+        let mut tool_list_state = ListState::default();
+        tool_list_state.select(Some(0));
         Self {
             input_mode: InputMode::Normal,
             filter: String::new(),
             all_items: Vec::new(),
             list_state: ListState::default(),
             status_message: String::new(),
+            tool_list_state,
+            current_tool: ToolType::Duplicate,
+            in_tool_selection: false,
         }
     }
 }
 
 impl App {
+
+    pub fn next_tool(&mut self) {
+        let i = match self.tool_list_state.selected() {
+            Some(i) => {
+                if i >= ToolType::ALL.len() - 1 {
+                    0
+                } else {
+                    i + 1
+                }
+            }
+            None => 0,
+        };
+        self.tool_list_state.select(Some(i));
+    }
+
+    pub fn previous_tool(&mut self) {
+        let i = match self.tool_list_state.selected() {
+            Some(i) => {
+                if i == 0 {
+                    ToolType::ALL.len() - 1
+                } else {
+                    i - 1
+                }
+            }
+            None => 0,
+        };
+        self.tool_list_state.select(Some(i));
+    }
+
     pub fn next(&mut self) {
         let items = self.filtered_items();
         if items.is_empty() {

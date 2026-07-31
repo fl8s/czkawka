@@ -1,6 +1,7 @@
 mod app;
 mod ui;
 mod scanner;
+pub mod tool_type;
 
 use std::io;
 use std::time::{Duration, Instant};
@@ -17,6 +18,7 @@ use ratatui::{
 use crate::app::{App, InputMode};
 use crate::ui::ui;
 use crate::scanner::Scanner;
+use crate::tool_type::ToolType;
 use std::env;
 
 fn main() -> Result<()> {
@@ -31,16 +33,17 @@ fn main() -> Result<()> {
     // Read dir from args or default to current directory
     let args: Vec<String> = env::args().collect();
     let scan_dir = if args.len() > 1 {
-        &args[1]
+        args[1].clone()
     } else {
-        "."
+        ".".to_string()
     };
-    let scanner = Scanner::new(scan_dir);
+
+    let mut scanner = Some(Scanner::new(&scan_dir, app.current_tool));
 
     // Initial loading message
-    app.all_items = vec![format!("Scanning {} for duplicates...", scan_dir)];
+    app.all_items = vec![format!("Scanning {} for {}...", scan_dir, app.current_tool)];
 
-    let res = run_app(&mut terminal, &mut app, &scanner);
+    let res = run_app(&mut terminal, &mut app, scan_dir, &mut scanner);
 
     disable_raw_mode()?;
     execute!(
@@ -56,10 +59,9 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App, scanner: &Scanner) -> Result<()> {
+fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App, scan_dir: String, scanner: &mut Option<Scanner>) -> Result<()> {
     let tick_rate = Duration::from_millis(100);
     let mut last_tick = Instant::now();
-    let mut scanned = false;
 
     loop {
         terminal.draw(|f| {
@@ -67,14 +69,14 @@ fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App, scanner: &Scan
         })?;
 
         // Check if scan is complete
-        if !scanned {
-            if let Ok(results) = scanner.receiver.try_recv() {
+        if let Some(s) = scanner {
+            if let Ok(results) = s.receiver.try_recv() {
                 app.all_items = results;
                 if app.all_items.is_empty() {
-                    app.all_items.push("No duplicates found.".to_string());
+                    app.all_items.push(format!("No {} found.", app.current_tool));
                 }
-                scanned = true;
                 app.list_state.select(Some(0)); // Initialize selection
+                *scanner = None;
             }
         }
 
@@ -88,17 +90,51 @@ fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App, scanner: &Scan
                     InputMode::Normal => match key.code {
                         KeyCode::Char('q') => return Ok(()),
                         KeyCode::F(10) => return Ok(()),
+                        KeyCode::Tab => {
+                            app.in_tool_selection = !app.in_tool_selection;
+                        }
+                        KeyCode::F(9) => {
+                            // start new scan
+                            if let Some(idx) = app.tool_list_state.selected() {
+                                app.current_tool = ToolType::ALL[idx];
+                                *scanner = Some(Scanner::new(&scan_dir, app.current_tool));
+                                app.all_items = vec![format!("Scanning {} for {}...", scan_dir, app.current_tool)];
+                                app.list_state.select(None);
+                            }
+                        }
                         KeyCode::F(8) => {
-                            app.delete_selected();
+                            if !app.in_tool_selection {
+                                app.delete_selected();
+                            }
                         }
                         KeyCode::Char('j') | KeyCode::Down => {
-                            app.next();
+                            if app.in_tool_selection {
+                                app.next_tool();
+                            } else {
+                                app.next();
+                            }
                         }
                         KeyCode::Char('k') | KeyCode::Up => {
-                            app.previous();
+                            if app.in_tool_selection {
+                                app.previous_tool();
+                            } else {
+                                app.previous();
+                            }
+                        }
+                        KeyCode::Enter => {
+                            if app.in_tool_selection {
+                                if let Some(idx) = app.tool_list_state.selected() {
+                                    app.current_tool = ToolType::ALL[idx];
+                                    *scanner = Some(Scanner::new(&scan_dir, app.current_tool));
+                                    app.all_items = vec![format!("Scanning {} for {}...", scan_dir, app.current_tool)];
+                                    app.list_state.select(None);
+                                }
+                            }
                         }
                         KeyCode::Char('/') | KeyCode::F(5) => {
-                            app.input_mode = InputMode::Search;
+                            if !app.in_tool_selection {
+                                app.input_mode = InputMode::Search;
+                            }
                         }
                         _ => {}
                     },
