@@ -205,7 +205,6 @@ pub enum PendingAction {
 
 pub struct App {
     pub input_mode: InputMode,
-    pub fullscreen_peek: bool,
     pub preview_path: Option<String>,
     pub active_tool_idx: usize,
     pub tools: Vec<ToolState>,
@@ -243,7 +242,6 @@ impl Default for App {
 
         Self {
             input_mode: InputMode::Normal,
-            fullscreen_peek: false,
             preview_path: None,
             active_tool_idx: 0,
             tools,
