@@ -37,7 +37,7 @@ pub fn ui(f: &mut Frame, app: &mut App) {
 
     // 3. Main Content
     match app.input_mode {
-        InputMode::DirPicker => {
+        InputMode::DirPicker | InputMode::SelectCollectionDir => {
             let title = format!("Directory Picker - {}", app.dir_picker_current_path.to_string_lossy());
             let items: Vec<ListItem> = app
                 .dir_picker_items
@@ -142,7 +142,22 @@ pub fn ui(f: &mut Frame, app: &mut App) {
             .highlight_style(Style::default().bg(Color::Blue).fg(Color::White).add_modifier(Modifier::BOLD))
             .highlight_symbol(">> ");
 
-            f.render_stateful_widget(table, chunks[2], &mut app.tools[tool_idx].table_state);
+            if (tool.tool_type == crate::app::ToolType::SimilarImages || tool.tool_type == crate::app::ToolType::PhotoManager) && chunks[2].width > 40 {
+                let inner_chunks = Layout::default()
+                    .direction(Direction::Horizontal)
+                    .constraints([Constraint::Percentage(70), Constraint::Percentage(30)])
+                    .split(chunks[2]);
+                f.render_stateful_widget(table, inner_chunks[0], &mut app.tools[tool_idx].table_state);
+                let preview_block = Block::default().borders(Borders::ALL).title("Preview (Press P for Fullscreen)");
+                f.render_widget(preview_block.clone(), inner_chunks[1]);
+                if let Some(preview_path) = &app.preview_path {
+                    let inner = preview_block.inner(inner_chunks[1]);
+                    let p = Paragraph::new(format!("Image preview: {}", preview_path));
+                    f.render_widget(p, inner);
+                }
+            } else {
+                f.render_stateful_widget(table, chunks[2], &mut app.tools[tool_idx].table_state);
+            }
         }
     }
 
@@ -154,6 +169,7 @@ pub fn ui(f: &mut Frame, app: &mut App) {
         InputMode::ActionMenu => "Action menu (d: Delete, s: Symlink, h: Hardlink, Esc to cancel)",
         InputMode::DirPicker => "Dir Picker: Space -> Include, 'r' -> Reference, Enter -> Open, Esc -> Done",
         InputMode::ConfirmAction => "Confirm Action (y/n)",
+        InputMode::SelectCollectionDir => "Select Collection Directory (Space -> Select, Enter -> Confirm)",
     };
 
     let input_style = match app.input_mode {
@@ -163,6 +179,7 @@ pub fn ui(f: &mut Frame, app: &mut App) {
         InputMode::DirPicker => Style::default().fg(Color::Cyan),
         InputMode::ActionMenu => Style::default().fg(Color::Magenta),
         InputMode::ConfirmAction => Style::default().fg(Color::Red),
+        InputMode::SelectCollectionDir => Style::default().fg(Color::Magenta),
     };
 
     let filter_text = app.active_tool().filter.as_str();

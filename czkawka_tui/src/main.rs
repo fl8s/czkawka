@@ -99,6 +99,29 @@ fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App, scanner: &mut 
             }
         }
 
+        if app.active_tool().tool_type == crate::app::ToolType::SimilarImages || app.active_tool().tool_type == crate::app::ToolType::PhotoManager {
+            if let Some(selected) = app.active_tool().table_state.selected() {
+                let mut current_idx = 0;
+                let mut found_path = None;
+                for view_item in app.active_tool().filtered_items() {
+                    if let crate::app::ViewItem::Item(_, _, item) = view_item {
+                        if current_idx == selected {
+                            found_path = Some(item.path.clone());
+                            break;
+                        }
+                        current_idx += 1;
+                    } else {
+                        if current_idx == selected {
+                            break;
+                        }
+                        current_idx += 1;
+                    }
+                }
+                app.preview_path = found_path;
+            } else {
+                app.preview_path = None;
+            }
+        }
         let timeout = tick_rate.checked_sub(last_tick.elapsed()).unwrap_or_else(|| Duration::from_secs(0));
 
         if crossterm::event::poll(timeout)?
@@ -146,6 +169,10 @@ fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App, scanner: &mut 
                     }
                     KeyCode::Char('s') => {
                         app.input_mode = InputMode::Select;
+                    }
+                    KeyCode::Char('M') => {
+                        app.input_mode = InputMode::SelectCollectionDir;
+                        app.refresh_dir_picker();
                     }
                     KeyCode::Char('o') => {
                         app.open_dir_picker();
@@ -292,6 +319,42 @@ fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App, scanner: &mut 
                     KeyCode::Char('h') => {
                         app.pending_action = crate::app::PendingAction::Hardlink;
                         app.input_mode = InputMode::ConfirmAction;
+                    }
+                    _ => {}
+                },
+                InputMode::SelectCollectionDir => match key.code {
+                    KeyCode::Esc => app.input_mode = InputMode::Normal,
+                    KeyCode::Down | KeyCode::Char('j') => app.dir_picker_next(),
+                    KeyCode::Up | KeyCode::Char('k') => app.dir_picker_previous(),
+                    KeyCode::Char(' ') => {
+                        if let Some(idx) = app.dir_picker_list_state.selected() {
+                            let p = app.dir_picker_items[idx].to_string_lossy().to_string();
+                            if app.selected_directories.contains(&p) {
+                                app.selected_directories.retain(|x| x != &p);
+                            } else {
+                                app.selected_directories.push(p);
+                            }
+                        }
+                    }
+                    KeyCode::Enter => {
+                        if let Some(idx) = app.dir_picker_list_state.selected() {
+                            let p = app.dir_picker_items[idx].clone();
+                            if p.is_dir() && Some(p.as_path()) != app.dir_picker_current_path.parent() {
+                                app.dir_picker_current_path = p;
+                                app.refresh_dir_picker();
+                            } else if Some(p.as_path()) == app.dir_picker_current_path.parent() {
+                                if let Some(parent) = app.dir_picker_current_path.parent() {
+                                    app.dir_picker_current_path = parent.to_path_buf();
+                                    app.refresh_dir_picker();
+                                }
+                            } else {
+                                app.input_mode = InputMode::ConfirmAction;
+                                app.pending_action = crate::app::PendingAction::MoveToCollection;
+                            }
+                        } else {
+                            app.input_mode = InputMode::ConfirmAction;
+                            app.pending_action = crate::app::PendingAction::MoveToCollection;
+                        }
                     }
                     _ => {}
                 },
