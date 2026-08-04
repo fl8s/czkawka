@@ -9,6 +9,7 @@ pub enum InputMode {
     DirPicker,
     ConfirmAction,
     ActionMenu,
+    SelectCollectionDir,
 }
 
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -26,6 +27,7 @@ pub enum ToolType {
     BadExtensions,
     BadNames,
     VideoOptimizer,
+    PhotoManager,
 }
 
 impl From<ToolType> for CoreToolType {
@@ -44,6 +46,7 @@ impl From<ToolType> for CoreToolType {
             ToolType::BadExtensions => CoreToolType::BadExtensions,
             ToolType::BadNames => CoreToolType::BadNames,
             ToolType::VideoOptimizer => CoreToolType::VideoOptimizer,
+            ToolType::PhotoManager => CoreToolType::PhotoManager,
         }
     }
 }
@@ -64,6 +67,7 @@ impl ToolType {
             ToolType::BadExtensions => "Bad Extensions",
             ToolType::BadNames => "Bad Names",
             ToolType::VideoOptimizer => "Video Optimizer",
+            ToolType::PhotoManager => "Photo Manager",
         }
     }
 }
@@ -196,10 +200,12 @@ pub enum PendingAction {
     Delete,
     Symlink,
     Hardlink,
+    MoveToCollection,
 }
 
 pub struct App {
     pub input_mode: InputMode,
+    pub preview_path: Option<String>,
     pub active_tool_idx: usize,
     pub tools: Vec<ToolState>,
     pub status_message: String,
@@ -236,6 +242,7 @@ impl Default for App {
 
         Self {
             input_mode: InputMode::Normal,
+            preview_path: None,
             active_tool_idx: 0,
             tools,
             status_message: String::new(),

@@ -113,6 +113,7 @@ rand = "0.10.0"
 
 ashpd = { version = "0.13.2", optional = true, features = ["trash"] }
 tokio = { version = "1.49.0", optional = true }
+chrono = "0.4.45"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 trash = "5.1"

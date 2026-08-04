@@ -1720,6 +1720,7 @@ dependencies = [
  "bk-tree",
  "blake3",
  "bzip2-rs",
+ "chrono",
  "crc32fast",
  "criterion",
  "crossbeam-channel",
@@ -1822,6 +1823,7 @@ dependencies = [
  "crossterm",
  "czkawka_core",
  "humansize",
+ "image",
  "image_hasher",
  "ratatui",
 ]

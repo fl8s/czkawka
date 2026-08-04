@@ -282,6 +282,29 @@ impl Scanner {
                     }
                     vec![TuiGroup { items }]
                 }
+                crate::app::ToolType::PhotoManager => {
+                    let mut photo_manager = czkawka_core::tools::photo_manager::core::PhotoManager::new();
+                    photo_manager.set_included_directory(included_paths.clone());
+                    photo_manager.set_reference_directory(reference_paths.clone());
+                    photo_manager.execute(Some(&stop_flag), Some(&progress_sender));
+                    let grouped = photo_manager.get_similar_photos();
+                    let mut tui_groups = Vec::new();
+                    for group in grouped {
+                        let mut tui_items = Vec::new();
+                        for item in group {
+                            use czkawka_core::common::traits::ResultEntry;
+                            tui_items.push(crate::app::TuiItem {
+                                path: item.get_path().to_string_lossy().to_string(),
+                                size: item.get_size(),
+                                modified_date: item.get_modified_date(),
+                            });
+                        }
+                        if !tui_items.is_empty() {
+                            tui_groups.push(crate::app::TuiGroup { items: tui_items });
+                        }
+                    }
+                    tui_groups
+                }
                 ToolType::VideoOptimizer => {
                     let params = VideoOptimizerParameters::VideoTranscode(VideoTranscodeParams::new(
                         vec!["hevc".to_string(), "h265".to_string(), "av1".to_string(), "vp9".to_string()],
