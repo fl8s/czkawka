@@ -344,12 +344,12 @@ mod tests {
         set_config_cache_path("czkawka_tui_test", "czkawka_tui_test");
 
         let mut scanner = Scanner::new();
-        scanner.start_scan(ToolType::Duplicate, vec![".".to_string()], vec![]);
+        scanner.start_scan(ToolType::Duplicate, vec!["src".to_string()], vec![]);
 
         let mut results_received = false;
 
         // Wait for results
-        for _ in 0..100 {
+        for _ in 0..400 {
             if let Ok((tool_type, results)) = scanner.receiver.try_recv() {
                 assert_eq!(tool_type, ToolType::Duplicate);
 

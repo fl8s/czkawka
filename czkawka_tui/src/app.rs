@@ -238,6 +238,7 @@ impl Default for App {
             ToolState::new(ToolType::BadExtensions),
             ToolState::new(ToolType::BadNames),
             ToolState::new(ToolType::VideoOptimizer),
+            ToolState::new(ToolType::PhotoManager),
         ];
 
         Self {
@@ -734,6 +735,10 @@ impl App {
             }
 
             for ((g_idx, _i_idx), path) in paths_to_act_on {
+                if action == PendingAction::MoveToCollection {
+                    // This is handled as a batch after loop, just ignore it here
+                    continue;
+                }
                 let res = match action {
                     PendingAction::Delete => czkawka_core::common::fs_ops::remove_single_file(&path, false).map_err(|e| e.to_string()),
                     PendingAction::Symlink | PendingAction::Hardlink => {
@@ -760,6 +765,13 @@ impl App {
                     success_count += 1;
                 } else {
                     fail_count += 1;
+                }
+            }
+
+            if action == PendingAction::MoveToCollection {
+                if let Some(ref dir) = self.collection_dir {
+                    czkawka_core::tools::photo_manager::move_unique_files_to_collection(&mut tool.groups, std::path::PathBuf::from(dir));
+                    success_count = 1;
                 }
             }
             tool.selected_items.clear();

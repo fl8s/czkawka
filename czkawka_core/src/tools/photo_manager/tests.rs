@@ -1,5 +1,6 @@
-use filetime::set_file_times;
 use std::fs;
+
+use filetime::set_file_times;
 use tempfile::tempdir;
 
 use super::core::{PhotoEntry, PhotoManager};
