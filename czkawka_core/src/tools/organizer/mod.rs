@@ -1,3 +1,4 @@
+#![allow(clippy::literal_string_with_formatting_args)]
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -47,8 +48,8 @@ impl Default for MediaOrganizer {
             common_data: CommonToolData::new(ToolType::Duplicate), // Mock ToolType for now
             workflows: config::OrganizerConfig::default_workflows(),
             pending_operations: Vec::new(),
-            parameters: OrganizerParameters::default(),
-            info: OrganizerInfo::default(),
+            parameters: OrganizerParameters,
+            info: OrganizerInfo,
         }
     }
 }
@@ -70,13 +71,13 @@ impl MediaOrganizer {
         result = result.replace("{album}", metadata.album.as_deref().unwrap_or("Unknown Album"));
         result = result.replace("{title}", metadata.title.as_deref().unwrap_or("Unknown Title"));
 
-        let year_str = metadata.year.map(|y| y.to_string()).unwrap_or_else(|| "Unknown".to_string());
+        let year_str = metadata.year.map_or_else(|| "Unknown".to_string(), |y| y.to_string());
         result = result.replace("{year}", &year_str);
 
-        let month_str = metadata.month.map(|m| format!("{:02}", m)).unwrap_or_else(|| "Unknown".to_string());
+        let month_str = metadata.month.map_or_else(|| "Unknown".to_string(), |m| format!("{m:02}"));
         result = result.replace("{month}", &month_str);
 
-        let day_str = metadata.day.map(|d| format!("{:02}", d)).unwrap_or_else(|| "Unknown".to_string());
+        let day_str = metadata.day.map_or_else(|| "Unknown".to_string(), |d| format!("{d:02}"));
         result = result.replace("{day}", &day_str);
 
         if let Some(file_name) = file_path.file_stem() {
@@ -90,11 +91,15 @@ impl MediaOrganizer {
         base_dest.join(result)
     }
 
+    #[expect(clippy::unused_self, reason = "API")]
+    #[expect(clippy::needless_pass_by_ref_mut, reason = "API")]
     pub fn organize_files(&mut self, _stop_flag: &Arc<AtomicBool>, _progress_sender: Option<&Sender<ProgressData>>) {
         // Mock implementation for now, will scan directories and prepare move operations
         // and populate self.pending_operations
     }
 
+    #[expect(clippy::unused_self, reason = "API")]
+    #[expect(clippy::print_stdout, reason = "Dry run CLI feedback")]
     pub fn move_files(&self, operations: Vec<MoveOperation>, dry_run: bool) {
         if dry_run {
             for op in operations {

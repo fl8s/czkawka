@@ -257,6 +257,7 @@ mod test {
     use glib::Value;
     use glib::types::Type;
     use gtk4::TreeView;
+    #[expect(unused_imports, reason="tests")]
     use gtk4::prelude::*;
 
     use super::*;

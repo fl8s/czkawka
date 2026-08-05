@@ -146,6 +146,7 @@ pub(crate) fn connect_popover_sort(gui_data: &GuiData) {
 #[cfg(test)]
 mod test {
     use glib::types::Type;
+    #[expect(unused_imports, reason="tests")]
     use gtk4::prelude::*;
     use gtk4::{Popover, TreeView};
     use rand::random;
